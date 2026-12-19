@@ -117,7 +117,7 @@ npm install
 npm run build
 ```
 
-The service tests cover password hashing, duplicate registration, invalid credentials, order totals and stock validation. The application context and raw-user-route security integration tests require MySQL. The full build and end-to-end workflow still need verification in a dependency-enabled environment.
+The service tests cover password hashing, duplicate registration, invalid credentials, order totals and stock validation. The application context and raw-user-route security integration tests require MySQL. The [first GitHub Actions run](https://github.com/CodeWithAishh/ShopSphere-Java-Full-Stack-/actions/runs/50437422829) passed on 19 December 2026: eight backend tests, zero failures/errors/skips, and a successful React production build. Full end-to-end browser testing and production readiness remain unverified.
 
 ### Architecture
 
