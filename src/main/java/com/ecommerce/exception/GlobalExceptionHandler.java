@@ -1,0 +1,8 @@
+package com.ecommerce.exception;
+import java.util.HashMap; import java.util.Map; import org.springframework.dao.DataIntegrityViolationException; import org.springframework.http.HttpStatus; import org.springframework.http.ResponseEntity; import org.springframework.web.bind.MethodArgumentNotValidException; import org.springframework.web.bind.annotation.ExceptionHandler; import org.springframework.web.bind.annotation.RestControllerAdvice;
+@RestControllerAdvice public class GlobalExceptionHandler {
+ @ExceptionHandler(InvalidCredentialsException.class) public ResponseEntity<Map<String,String>> handleInvalidCredentials(InvalidCredentialsException ex){return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error","Unauthorized","message",ex.getMessage()));}
+ @ExceptionHandler(MethodArgumentNotValidException.class) public ResponseEntity<Map<String,String>> handleValidationErrors(MethodArgumentNotValidException ex){Map<String,String> e=new HashMap<>();ex.getBindingResult().getFieldErrors().forEach(x->e.put(x.getField(),x.getDefaultMessage()));return ResponseEntity.badRequest().body(e);}
+ @ExceptionHandler(IllegalArgumentException.class) public ResponseEntity<Map<String,String>> handleBadRequest(IllegalArgumentException ex){return ResponseEntity.badRequest().body(Map.of("error","Bad Request","message",ex.getMessage()));}
+ @ExceptionHandler(DataIntegrityViolationException.class) public ResponseEntity<Map<String,String>> handleConflict(DataIntegrityViolationException ex){return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error","Conflict","message","The request conflicts with existing data."));}
+}
