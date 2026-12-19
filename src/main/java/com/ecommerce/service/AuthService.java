@@ -7,6 +7,7 @@ import com.ecommerce.entity.User;
 import com.ecommerce.repository.UserRepository;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
+import java.nio.charset.StandardCharsets;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,10 @@ public class AuthService {
     @Transactional
     public User register(RegisterRequest request) {
 
+        if (request.getPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("Password must be at most 72 UTF-8 bytes");
+        }
+
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new IllegalArgumentException(
                     "An account with this email already exists");
@@ -45,6 +50,10 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public User login(LoginRequest request) {
+
+        if (request.getPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new InvalidCredentialsException("Invalid email or password");
+        }
 
         User user = userRepository
         .findByEmail(request.getEmail())

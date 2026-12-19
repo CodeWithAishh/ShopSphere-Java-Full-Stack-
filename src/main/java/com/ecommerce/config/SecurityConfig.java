@@ -13,12 +13,15 @@ import java.util.List;
 @Configuration @EnableWebSecurity
 public class SecurityConfig {
  @Bean public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-  http.csrf(csrf -> csrf.disable()).cors(cors -> {}).authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+  http.csrf(csrf -> csrf.disable()).cors(cors -> {}).authorizeHttpRequests(auth -> auth
+      // Raw user CRUD can bypass password hashing and exposes account data.
+      .requestMatchers("/api/users", "/api/users/**").denyAll()
+      .anyRequest().permitAll());
   return http.build();
  }
  @Bean public PasswordEncoder passwordEncoder(){ return new BCryptPasswordEncoder(); }
  @Bean public CorsConfigurationSource corsConfigurationSource(){
-  CorsConfiguration c=new CorsConfiguration(); c.setAllowedOrigins(List.of("http://localhost:5173"));
+  CorsConfiguration c=new CorsConfiguration(); c.setAllowedOrigins(List.of("http://localhost:5173", "http://127.0.0.1:5173"));
   c.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS")); c.setAllowedHeaders(List.of("*"));
   UrlBasedCorsConfigurationSource s=new UrlBasedCorsConfigurationSource(); s.registerCorsConfiguration("/**",c); return s;
  }

@@ -1,6 +1,6 @@
 # ShopSphere — E-commerce Order Management
 
-A full-stack learning project built on your existing Spring Boot + MySQL backend, with a React/Vite storefront.
+A full-stack learning project with a Spring Boot + MySQL backend, with a React/Vite storefront.
 
 ## Features
 
@@ -13,7 +13,7 @@ A full-stack learning project built on your existing Spring Boot + MySQL backend
 
 ## Important security note
 
-This is a **learning/demo project**, not production-ready. The current login endpoint validates credentials but does **not** issue a JWT/session, and the security configuration permits all routes. Order endpoints accept a user ID from the request and are not authenticated. Do not expose this app publicly or use real customer data/payments until authentication/authorization, ownership checks, payment processing, and production security are implemented.
+This is a **learning/demo project**, not production-ready. The current login endpoint validates credentials but does **not** issue a JWT/session, and most catalogue/order routes are unauthenticated. Both development servers bind to loopback by default, and the raw user CRUD routes are denied. Order endpoints accept a user ID from the request and are not authenticated. Do not expose this app publicly or use real customer data/payments until authentication/authorization, ownership checks, payment processing, and production security are implemented.
 
 ## Requirements
 
@@ -102,9 +102,34 @@ The API checks product stock, decreases stock, saves the order and returns `201 
 
 1. `GET http://localhost:8080/api/products` should return `200 OK`.
 2. `GET http://localhost:8080/api/categories` should return `200 OK`.
-3. Register using `POST /api/auth/register` with `name`, `email`, and a password of at least 8 characters.
+3. Register using `POST /api/auth/register` with `name`, `email`, and a password of at least 8 characters and no more than 72 UTF-8 bytes.
 4. Login with `POST /api/auth/login` using that email and password; expected `200 OK`.
 5. Use a real user ID and product ID to test `POST /api/orders`.
+
+## Testing and development
+
+Run the backend tests with a disposable local MySQL database (see [CONTRIBUTING.md](CONTRIBUTING.md)), not with a database containing important records.
+
+```sh
+./mvnw test
+cd frontend
+npm install
+npm run build
+```
+
+The service tests cover password hashing, duplicate registration, invalid credentials, order totals and stock validation. The application context and raw-user-route security integration tests require MySQL. The full build and end-to-end workflow still need verification in a dependency-enabled environment.
+
+### Architecture
+
+```mermaid
+flowchart LR
+    UI[React / Vite storefront] -->|JSON over HTTP| API[Spring MVC controllers]
+    API --> S[Service layer]
+    S --> R[Spring Data JPA repositories]
+    R --> DB[(MySQL)]
+```
+
+See [SECURITY.md](SECURITY.md) for safe local usage and known risks. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report bugs and submit changes.
 
 ## Known limitations / next improvements
 
@@ -117,3 +142,7 @@ The API checks product stock, decreases stock, saves the order and returns `201 
 
 ## ShopSphere storefront
 The React/Vite storefront uses a warm ivory visual theme and product photos selected by product name. Sphere AI is a rule-based catalogue search assistant, not an external generative AI integration. Product images load from Unsplash at runtime and therefore require an internet connection. The storefront can display demo products if the API is unavailable; demo products cannot be checked out.
+
+## License
+
+Project code is available under the [MIT License](LICENSE). Third-party dependencies, Maven wrapper scripts and externally hosted images retain their respective licenses and terms. No externally hosted images are distributed by this repository.
